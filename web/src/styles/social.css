@@ -1,0 +1,115 @@
+/* ---- Lista de amigos ---- */
+.friend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 8px;
+}
+.friend .page-main {
+  min-height: 60px;
+}
+.friend .page-main img {
+  border-radius: 50%;
+}
+.friend.dim .page-main img {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+.friend.dim b {
+  color: var(--mute);
+}
+.friend small.live {
+  color: var(--hex);
+}
+.friend .badge {
+  position: static;
+  flex: none;
+  margin-right: 6px;
+}
+
+/* ---- Chat ---- */
+.view.chat {
+  gap: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.chat-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 56px;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 0 var(--gutter) 0 6px;
+  background: var(--abyss);
+  border-bottom: 1px solid var(--line);
+}
+.chat-head .sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.msgs {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 16px 0;
+}
+.msg {
+  align-self: flex-start;
+  max-width: 82%;
+  padding: 9px 13px 7px;
+  background: var(--deep);
+  border-left: 2px solid var(--line);
+}
+.msg p {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.msg time {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--mute);
+}
+.msg.mine {
+  align-self: flex-end;
+  background: color-mix(in srgb, var(--gold) 14%, var(--deep));
+  border-left: 0;
+  border-right: 2px solid var(--gold);
+}
+.msg.mine time {
+  text-align: right;
+}
+.composer {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 10px var(--gutter) 12px;
+  background: var(--abyss);
+  border-top: 1px solid var(--line);
+}
+.composer .field {
+  flex: 1;
+}
+.send {
+  --fill: var(--gold);
+  --edge: var(--gold);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  color: var(--gold-ink);
+}
+.send:disabled {
+  --fill: var(--panel);
+  --edge: var(--line);
+  color: var(--mute);
+}

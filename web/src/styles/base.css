@@ -1,0 +1,131 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+html,
+body,
+#app {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--abyss);
+  color: var(--parch);
+  font: 400 16px/1.45 var(--body);
+  overscroll-behavior: none;
+  /* Como en una app: mantener pulsado no selecciona texto ni abre el menu del navegador. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* Salvo donde si tiene sentido copiar o escribir. */
+input,
+.msg p {
+  -webkit-user-select: text;
+  user-select: text;
+}
+html {
+  background: var(--abyss);
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+:focus-visible {
+  outline: 2px solid var(--parch);
+  outline-offset: 2px;
+}
+
+/* ---- Esqueleto: cabecera, zona con scroll, pestañas ---- */
+.app {
+  height: 100vh;
+  height: 100dvh;
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding-top: env(safe-area-inset-top);
+}
+.main {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Cada pantalla ocupa todo el alto: el contenido arriba y las acciones (.end) al alcance del pulgar. */
+.view {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px var(--gutter) 20px;
+}
+.view > .end {
+  margin-top: auto;
+  display: grid;
+  gap: 10px;
+}
+.stack {
+  display: grid;
+  gap: 10px;
+}
+
+/* Bloque centrado para estados de espera (cola, aceptar, en partida…). */
+.hero {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+}
+
+/* ---- Tipografia ---- */
+.title {
+  font: 600 36px/1.05 var(--display);
+  letter-spacing: 0.005em;
+  text-wrap: balance;
+}
+.sub {
+  font: 600 22px/1.1 var(--display);
+}
+.lead {
+  color: var(--mute);
+  text-wrap: pretty;
+}
+.title + .lead {
+  margin-top: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,104 @@
+/* ---- Lista de paginas ---- */
+.page {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 8px;
+}
+.page.cur {
+  --edge: var(--gold);
+}
+.page-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 10px 6px 10px 14px;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.page-main img,
+.page-noicon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+.page-main em {
+  margin-right: 8px;
+  font-style: normal;
+  font-weight: 600;
+  color: var(--gold);
+}
+.icon-btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  background: none;
+  color: var(--mute);
+}
+.icon-btn:active {
+  color: var(--parch);
+}
+.icon-btn.del {
+  color: var(--ban);
+}
+.page-main:focus-visible,
+.icon-btn:focus-visible {
+  outline-offset: -3px;
+}
+
+/* ---- Editor ---- */
+.named {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--mute);
+}
+.tree {
+  display: grid;
+  gap: 8px;
+}
+.tree .lead {
+  font-size: 14px;
+  margin-top: -4px;
+}
+.perks {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 6px;
+  background: var(--deep);
+}
+.perk {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  opacity: 0.38;
+  filter: grayscale(1);
+  transition: opacity 0.12s, filter 0.12s;
+}
+.perk img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+.perk.key {
+  width: 58px;
+  height: 58px;
+}
+.perk.sel {
+  opacity: 1;
+  filter: none;
+  box-shadow: 0 0 0 2px var(--gold);
+}

@@ -1,0 +1,36 @@
+[package]
+name = "lol-remote"
+version = "0.1.0"
+edition = "2021"
+description = "Control remoto del cliente de League of Legends desde el telefono"
+
+[dependencies]
+tiny_http = "0.12"
+ureq = { version = "2", default-features = false, features = ["native-tls"] }
+native-tls = "0.2"
+sysinfo = { version = "0.30", default-features = false }
+qrcode = { version = "0.14", default-features = false }
+
+# API de Windows para la ventana (son solo declaraciones: no añade codigo propio al .exe).
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_Security_Cryptography",
+    "Win32_System_DataExchange",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_UI_HiDpi",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+# Solo se usa al compilar (incrusta el icono); no añade nada al programa en ejecucion.
+[build-dependencies]
+winresource = "0.1"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

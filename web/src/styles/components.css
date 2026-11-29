@@ -1,0 +1,478 @@
+/* ---- Marco biselado ----
+   Dos esquinas cortadas, como los marcos del cliente. El elemento pinta el borde (--edge)
+   y su ::before el relleno (--fill), porque clip-path recortaria un border normal. */
+.cut {
+  --c: var(--cut);
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  background: var(--edge, var(--line));
+  clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
+}
+.cut::before {
+  --i: calc(var(--c) - 0.5px);
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  background: var(--fill, var(--deep));
+  clip-path: polygon(var(--i) 0, 100% 0, 100% calc(100% - var(--i)), calc(100% - var(--i)) 100%, 0 100%, 0 var(--i));
+}
+/* El outline quedaria recortado: el foco se marca engrosando el borde por dentro. */
+.cut:focus-visible,
+.cut:has(:focus-visible) {
+  outline: 0;
+  --edge: var(--parch);
+}
+.cut:focus-visible::before,
+.cut:has(:focus-visible)::before {
+  inset: 2px;
+}
+
+/* ---- Cabecera ---- */
+.top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 6px 0 var(--gutter);
+  border-bottom: 1px solid var(--line);
+}
+.top .status:last-child {
+  margin-right: 10px;
+}
+/* Pantallas con barra propia (seleccion, chat): sin cabecera, toda la altura para el contenido. */
+.app.immersive .top {
+  display: none;
+}
+
+/* Aviso de "usala como app", con su boton de cerrar */
+.hint-box {
+  --edge: var(--line);
+  --fill: var(--deep);
+  padding-right: 52px;
+}
+.hint-box > .icon-btn {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+}
+.brand {
+  font: 600 21px/1 var(--display);
+  letter-spacing: 0.03em;
+  color: var(--gold);
+}
+.status {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  color: var(--mute);
+}
+.status i {
+  width: 8px;
+  height: 8px;
+  rotate: 45deg;
+  background: var(--ban);
+}
+.status.on {
+  color: var(--parch);
+}
+.status.on i {
+  background: var(--hex);
+  box-shadow: 0 0 8px var(--hex);
+}
+
+/* ---- Pestañas ---- */
+.tabs {
+  flex: none;
+  height: var(--tabs-h);
+  display: flex;
+  border-top: 1px solid var(--line);
+  background: var(--deep);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tabs button {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  justify-content: center;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--mute);
+  font-size: 13px;
+  font-weight: 600;
+}
+.tabs button[aria-current="page"] {
+  color: var(--gold);
+}
+.tabs button[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 28%;
+  right: 28%;
+  height: 2px;
+  background: var(--gold);
+}
+.tabs button:focus-visible {
+  outline-offset: -4px;
+}
+
+.tab-icon {
+  position: relative;
+  display: grid;
+}
+/* Rombo de aviso: mensajes sin leer */
+.badge {
+  position: absolute;
+  top: -2px;
+  right: -7px;
+  width: 9px;
+  height: 9px;
+  rotate: 45deg;
+  background: var(--hex);
+  box-shadow: 0 0 8px var(--hex);
+}
+
+/* ---- Panel inferior ---- */
+/* Ocupa la pantalla menos la barra de pestañas, que sigue visible y utilizable debajo. */
+.sheet-wrap {
+  position: fixed;
+  inset: 0 0 var(--tabs-h);
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: color-mix(in srgb, var(--abyss) 72%, transparent);
+  animation: fade 0.15s ease-out;
+}
+.sheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100% - 48px);
+  background: var(--deep);
+  border-top: 2px solid var(--gold);
+  animation: rise 0.2s ease-out;
+}
+/* Tirador: indica que el panel se puede cerrar */
+.sheet::before {
+  content: "";
+  align-self: center;
+  width: 44px;
+  height: 4px;
+  margin-top: 8px;
+  background: var(--line);
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 6px 6px var(--gutter);
+}
+.sheet-body {
+  overflow-y: auto;
+  padding: 6px var(--gutter) 20px;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+/* Opcion con icono dentro de un panel (hechizo, objeto) */
+.pick {
+  position: relative;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mute);
+  font-size: 12px;
+  line-height: 1.25;
+  text-align: center;
+}
+.pick img {
+  display: block;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 5px;
+  background: var(--abyss);
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+}
+.pick span,
+.pick small {
+  display: block;
+}
+.pick small {
+  font-size: 11px;
+  color: var(--gold);
+}
+.pick.sel {
+  color: var(--gold);
+  font-weight: 600;
+}
+.pick.sel img {
+  outline: 3px solid var(--gold);
+  outline-offset: -3px;
+}
+
+/* ---- Aviso con acciones (invitacion, peticion de intercambio) ---- */
+.notice {
+  --edge: var(--hex);
+  --fill: color-mix(in srgb, var(--hex) 10%, var(--deep));
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+}
+.notice-actions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+}
+.notice .btn {
+  min-height: 46px;
+  font-size: 20px;
+}
+
+/* ---- Boton de texto ---- */
+.text-btn {
+  flex: none;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--gold);
+  font-weight: 600;
+}
+.text-btn:disabled {
+  color: var(--mute);
+}
+.text-btn.wide {
+  align-self: center;
+  color: var(--mute);
+}
+
+/* ---- Botones ---- */
+.btn {
+  --ink: var(--parch);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 18px;
+  color: var(--ink);
+  font: 600 23px/1.1 var(--display);
+  letter-spacing: 0.015em;
+  transition: transform 0.08s, filter 0.08s;
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+  filter: brightness(1.15);
+}
+.btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.btn.gold {
+  --fill: var(--gold);
+  --edge: var(--gold);
+  --ink: var(--gold-ink);
+}
+.btn.hex {
+  --fill: var(--hex);
+  --edge: var(--hex);
+  --ink: var(--hex-ink);
+}
+.btn.ban {
+  --fill: var(--ban);
+  --edge: var(--ban);
+  --ink: var(--ban-ink);
+}
+.btn.danger {
+  --fill: var(--abyss);
+  --edge: color-mix(in srgb, var(--ban) 55%, var(--abyss));
+  --ink: var(--ban);
+}
+.btn.quiet {
+  --fill: var(--abyss);
+  --ink: var(--mute);
+}
+
+/* ---- Fila tocable (colas, paginas de runas) ---- */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 68px;
+  padding: 12px 14px 12px 18px;
+  text-align: left;
+  color: var(--mute);
+}
+.row:active {
+  --fill: var(--panel);
+}
+.row-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.row-text b {
+  color: var(--parch);
+  font: 600 24px/1.1 var(--display);
+  letter-spacing: 0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row-text small {
+  font-size: 13px;
+  color: var(--mute);
+}
+
+/* ---- Campo de texto ---- */
+.field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 14px;
+  color: var(--mute);
+}
+.field:focus-within {
+  --edge: var(--gold);
+}
+.field input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--parch);
+  font-size: 16px; /* menos de 16px hace zoom en iOS */
+}
+.field input::placeholder {
+  color: var(--mute);
+}
+.field input::-webkit-search-cancel-button {
+  filter: grayscale(1) brightness(1.6);
+}
+
+/* ---- Interruptor ---- */
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 0;
+  font-weight: 500;
+}
+.switch > span {
+  flex: 1;
+}
+.switch small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--mute);
+}
+.switch input {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 52px;
+  height: 30px;
+  margin: 0;
+  background: var(--panel);
+  clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+  transition: background 0.15s;
+}
+.switch input::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 20px;
+  height: 20px;
+  background: var(--mute);
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+  transition: translate 0.15s, background 0.15s;
+}
+.switch input:checked {
+  background: color-mix(in srgb, var(--hex) 45%, var(--deep));
+}
+.switch input:checked::after {
+  translate: 22px 0;
+  background: var(--parch);
+}
+.switch input:focus-visible {
+  outline: 0;
+  background: var(--line);
+}
+
+/* ---- Aviso flotante ---- */
+.toast {
+  --edge: var(--ban);
+  --fill: color-mix(in srgb, var(--ban) 18%, var(--abyss));
+  position: fixed;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: calc(var(--tabs-h) + 16px);
+  z-index: 9;
+  max-width: 528px;
+  margin: 0 auto;
+  padding: 13px 18px;
+  font-weight: 600;
+}
+.toast.info {
+  --edge: var(--hex);
+  --fill: color-mix(in srgb, var(--hex) 16%, var(--abyss));
+}
+
+/* ---- Barra de accion fija al fondo de la zona con scroll ---- */
+.view.select {
+  padding-bottom: 0;
+}
+.lockbar {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  margin: auto calc(-1 * var(--gutter)) 0;
+  padding: 30px var(--gutter) 14px;
+  background: linear-gradient(to top, var(--abyss) 64%, transparent);
+  pointer-events: none;
+}
+.lockbar > * {
+  pointer-events: auto;
+}
+/* Encima de la cuadricula, un boton semitransparente se ensucia: mejor apagado y opaco. */
+.lockbar .btn:disabled {
+  opacity: 1;
+  --fill: var(--panel);
+  --edge: var(--line);
+  --ink: var(--mute);
+}
+.lockbar.pair {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 10px;
+}

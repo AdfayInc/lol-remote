@@ -1,0 +1,459 @@
+/* ---- Sin cliente: rombo que late mientras busca ---- */
+.beacon {
+  width: 18px;
+  height: 18px;
+  margin-bottom: 18px;
+  rotate: 45deg;
+  border: 2px solid var(--line);
+  animation: beacon 1.6s ease-in-out infinite;
+}
+@keyframes beacon {
+  50% {
+    border-color: var(--hex);
+    box-shadow: 0 0 16px color-mix(in srgb, var(--hex) 60%, transparent);
+  }
+}
+
+/* ---- Invitaciones recibidas ---- */
+.invites {
+  display: grid;
+  gap: 10px;
+  padding: 16px var(--gutter) 0;
+}
+
+/* ---- Crear sala: colas agrupadas por mapa ---- */
+.group {
+  margin-top: 4px;
+  font: 600 14px/1.2 var(--body);
+  color: var(--mute);
+}
+
+/* ---- Lobby ---- */
+.mode-hint {
+  margin-top: 2px;
+  font-size: 14px;
+}
+.slot-row {
+  margin-bottom: 8px;
+}
+.chip.change-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 0 14px;
+  color: var(--parch);
+}
+/* En la lista de colas, la que ya esta puesta */
+.row.cur {
+  --edge: var(--gold);
+  color: var(--gold);
+}
+.queue-group + .queue-group {
+  margin-top: 16px;
+}
+.slot-row img {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+
+/* ---- Lobby: roles ---- */
+.roles legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: var(--mute);
+}
+.chips {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.chip {
+  --c: 7px;
+  min-height: 46px;
+  padding: 4px 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--mute);
+}
+.chip.sel {
+  --edge: var(--gold);
+  --fill: color-mix(in srgb, var(--gold) 16%, var(--deep));
+  color: var(--gold);
+}
+
+/* ---- Cola ---- */
+.clock {
+  font: 600 120px/0.95 var(--display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* ---- Partida encontrada: el dial ---- */
+.dial {
+  position: relative;
+  width: min(66vw, 270px);
+  aspect-ratio: 1;
+  margin-top: 36px;
+  border: 2px solid var(--hex);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--panel) 0%, var(--deep) 72%);
+  color: var(--hex);
+  font: 600 46px/1 var(--display);
+  letter-spacing: 0.02em;
+  box-shadow: 0 0 40px color-mix(in srgb, var(--hex) 22%, transparent);
+  transition: transform 0.08s;
+}
+.dial:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.dial::before,
+.dial::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border: 2px solid var(--hex);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: ring 1.8s ease-out infinite;
+}
+.dial::after {
+  animation-delay: 0.9s;
+}
+@keyframes ring {
+  from {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.32);
+    opacity: 0;
+  }
+}
+.dial.done {
+  border-color: var(--line);
+  color: var(--mute);
+  box-shadow: none;
+  cursor: default;
+}
+.dial.done::before,
+.dial.done::after {
+  display: none;
+}
+.dial:focus-visible {
+  outline-offset: 6px;
+}
+
+/* ---- Seleccion de campeon ----
+   Solo quedan fijos al hacer scroll el estado con el reloj y el buscador;
+   equipos, hechizos y demas se van hacia arriba para dejar sitio a la cuadricula. */
+.view.select {
+  gap: 14px;
+}
+.cs-bar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  margin: -24px calc(-1 * var(--gutter)) 0;
+  padding: 0 var(--gutter);
+  background: var(--abyss);
+  border-bottom: 1px solid var(--line);
+}
+.cs-status {
+  font: 600 28px/1.1 var(--display);
+}
+.cs-status.turn {
+  color: var(--hex);
+}
+.cs-timer {
+  margin-left: auto;
+  font: 600 40px/0.9 var(--display);
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+}
+.cs-search {
+  position: sticky;
+  top: 56px;
+  z-index: 2;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 4px var(--gutter) 10px;
+  background: var(--abyss);
+}
+
+/* Cola y forma de elegir de esta partida */
+.mode {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--mute);
+}
+
+/* Los dos equipos en una fila: el tuyo a la izquierda, el rival a la derecha. */
+.lineup {
+  display: grid;
+  gap: 8px;
+}
+.teams {
+  display: flex;
+  gap: 16px;
+}
+.team {
+  flex: 1;
+  display: flex;
+  gap: 5px;
+}
+.team.enemy {
+  justify-content: flex-end;
+}
+.slot {
+  position: relative;
+  flex: 1;
+  max-width: 46px;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: var(--deep) center / cover;
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+  color: var(--abyss);
+}
+.team.enemy .slot {
+  outline-color: color-mix(in srgb, var(--ban) 50%, var(--abyss));
+}
+.slot.intent {
+  opacity: 0.5;
+}
+.slot.me {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+  opacity: 1;
+}
+.slot.swappable {
+  opacity: 1;
+}
+.slot.swappable svg {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 18px;
+  height: 18px;
+  padding: 2px;
+  background: var(--hex);
+}
+.bans {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--mute);
+}
+.ban-list {
+  display: flex;
+  gap: 3px;
+}
+.ban-list.theirs {
+  margin-left: auto;
+}
+.ban-list img {
+  width: 24px;
+  height: 24px;
+  filter: grayscale(1) brightness(0.75);
+  outline: 1px solid color-mix(in srgb, var(--ban) 60%, var(--abyss));
+  outline-offset: -1px;
+}
+
+/* Hechizos, aspecto y runas */
+.loadout {
+  display: flex;
+  gap: 8px;
+}
+.spell {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  background: var(--deep);
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+}
+.spell img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.tool {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--parch);
+}
+
+.bench {
+  display: grid;
+  gap: 10px;
+}
+.bench-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bench-list .champ {
+  width: 56px;
+}
+
+.grid {
+  display: grid;
+  /* 4 por fila en un telefono normal: mas grandes y faciles de acertar con el pulgar. */
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 12px 8px;
+}
+.grid > .lead {
+  grid-column: 1 / -1;
+}
+.champ {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mute);
+  font-size: 12px;
+  text-align: center;
+}
+.champ img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  background: var(--deep);
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+}
+.champ span {
+  display: block;
+  margin-top: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.champ.sel {
+  color: var(--gold);
+  font-weight: 600;
+}
+.champ.sel img {
+  outline: 3px solid var(--gold);
+  outline-offset: -3px;
+}
+.champ:active img {
+  filter: brightness(1.25);
+}
+
+/* ---- Paneles de la seleccion ---- */
+.spell-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 14px 8px;
+}
+.skin-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.skin > button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mute);
+  font-size: 13px;
+  text-align: left;
+}
+.skin img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: var(--abyss);
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+}
+.skin span {
+  display: block;
+  margin-top: 5px;
+}
+.skin.sel > button {
+  color: var(--gold);
+  font-weight: 600;
+}
+.skin.sel img {
+  outline: 3px solid var(--gold);
+  outline-offset: -3px;
+}
+.chromas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.chromas button {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 2px solid var(--deep);
+  border-radius: 50%;
+  background: var(--panel);
+  outline: 1px solid var(--line);
+}
+.chromas button.sel {
+  outline: 2px solid var(--gold);
+}
+
+.sheet-section {
+  margin: 8px 0 20px;
+}
+.sheet-section:last-child {
+  margin-bottom: 0;
+}
+.own-page {
+  --fill: var(--abyss);
+  min-height: 60px;
+}
+.own-page img {
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+.rec {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  --fill: var(--abyss);
+}
+.rec-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 600 24px/1.1 var(--display);
+}
+.rec-key {
+  width: 48px;
+  height: 48px;
+}
+.rec-perks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rec-perks img {
+  width: 30px;
+  height: 30px;
+}

@@ -1,0 +1,12 @@
+# Compilacion de Rust
+/target/
+
+# Dependencias y compilacion de la web
+/web/node_modules/
+/web/dist/
+
+# Editor y sistema
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
