@@ -56,8 +56,8 @@ jobs:
         id: unsigned
         uses: actions/upload-artifact@v7
         with:
-          name: lol-remote
-          path: target/release/lol-remote.exe
+          name: lolRemote
+          path: target/release/lolRemote.exe
           if-no-files-found: error
 
       # Cada firma la aprueba a mano una persona del equipo en SignPath; este paso espera hasta una hora.
@@ -79,17 +79,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -f signed/lol-remote.exe ]; then
-            file=signed/lol-remote.exe
+          if [ -f signed/lolRemote.exe ]; then
+            file=signed/lolRemote.exe
             notes="Programa firmado. Firma de código gratuita de SignPath.io, certificado de SignPath Foundation."
           else
-            file=target/release/lol-remote.exe
+            file=target/release/lolRemote.exe
             notes="Programa sin firmar: Windows mostrará un aviso de SmartScreen al abrirlo (Más información → Ejecutar de todas formas)."
           fi
           gh release create "$GITHUB_REF_NAME" "$file" \
             --title "LoL Remote $GITHUB_REF_NAME" \
             --notes "$notes
 
-          Descarga \`lol-remote.exe\`, ábrelo con League of Legends abierto y escanea el código QR con el teléfono, en la misma red Wi-Fi.
+          Descarga \`lolRemote.exe\`, ábrelo con League of Legends abierto y escanea el código QR con el teléfono, en la misma red Wi-Fi.
 
           [Code signing policy](https://github.com/AdfayInc/lol-remote#code-signing-policy)"

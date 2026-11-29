@@ -14,6 +14,8 @@
 
 // Programa de ventana: no abre una consola al arrancar.
 #![windows_subsystem = "windows"]
+// El ejecutable se llama lolRemote, que no sigue la convencion de nombres de Rust.
+#![allow(non_snake_case)]
 
 mod http;
 mod lcu;

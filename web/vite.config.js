@@ -4,7 +4,7 @@ import { defineConfig } from "vite";
 import preact from "@preact/preset-vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
 
-// En desarrollo, /lcu se reenvia al lol-remote.exe que ya este abierto,
+// En desarrollo, /lcu se reenvia al lolRemote.exe que ya este abierto,
 // usando el mismo token que guarda en %APPDATA%\lol-remote\token.txt.
 function token() {
   try {

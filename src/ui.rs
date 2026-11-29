@@ -406,7 +406,7 @@ pub fn run(url: &str, rotate: Box<dyn Fn() -> String + Send + Sync>) {
     }
 }
 
-/// Uso interno (`lol-remote.exe --snapshot archivo.bmp [escala] [confirm]`): dibuja la ventana en un
+/// Uso interno (`lolRemote.exe --snapshot archivo.bmp [escala] [confirm]`): dibuja la ventana en un
 /// archivo sin abrirla, para revisar el diseño.
 pub fn snapshot(path: &str, scale: f32, confirm: bool) -> std::io::Result<()> {
     set_url("http://192.168.1.20:7878/?k=0123456789abcdef0123456789abcdef");

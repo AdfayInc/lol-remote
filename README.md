@@ -16,10 +16,10 @@ No hace nada dentro de la partida. Comprar objetos o elegir aumentos desde fuera
 
 ## Cómo usarlo
 
-Descarga `lol-remote.exe` desde la [última versión](https://github.com/AdfayInc/lol-remote/releases/latest). No necesita instalación; para quitarlo, borra el archivo.
+Descarga `lolRemote.exe` desde la [última versión](https://github.com/AdfayInc/lol-remote/releases/latest). No necesita instalación; para quitarlo, borra el archivo.
 
 1. Abre League of Legends.
-2. Abre `lol-remote.exe`.
+2. Abre `lolRemote.exe`.
 3. Si Windows pregunta por el firewall, permite el acceso en redes privadas.
 4. Escanea el código QR con el teléfono, conectado a la misma Wi-Fi.
 
@@ -39,7 +39,7 @@ cd ..
 cargo build --release
 ```
 
-El resultado queda en `target\release\lol-remote.exe`.
+El resultado queda en `target\release\lolRemote.exe`.
 
 ### Trabajar en la web sin abrir el juego
 
@@ -50,7 +50,7 @@ npm run dev
 
 Abre `http://localhost:5173/?mock=ChampSelect` para usar un cliente simulado. Valores de `mock`: `None`, `Lobby`, `Matchmaking`, `ReadyCheck`, `ChampSelect`, `InProgress`, `Reconnect`, `EndOfGame`, `Offline`. Se puede combinar con `&mode=blind` o `&mode=aram`, con `&queue=480` y con `&tab=friends|runes|items`.
 
-Sin `?mock`, el servidor de desarrollo reenvía las llamadas al `lol-remote.exe` que esté abierto.
+Sin `?mock`, el servidor de desarrollo reenvía las llamadas al `lolRemote.exe` que esté abierto.
 
 ## Estructura
 

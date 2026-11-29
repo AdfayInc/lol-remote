@@ -1,10 +1,15 @@
 [package]
 name = "lol-remote"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "Control remoto del cliente de League of Legends desde el telefono"
 license = "MIT"
 repository = "https://github.com/AdfayInc/lol-remote"
+
+# El programa se llama lolRemote.exe (el paquete y el repositorio siguen siendo lol-remote).
+[[bin]]
+name = "lolRemote"
+path = "src/main.rs"
 
 [dependencies]
 tiny_http = "0.12"
