@@ -186,7 +186,7 @@ test("13. /healthz responde 200 y / entrega index.html con las cabeceras indicad
   assert.equal(
     index.headers.get("content-security-policy"),
     "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; " +
-      "img-src 'self' data:; font-src data:; connect-src 'self' wss://remote.test; manifest-src 'self'; " +
+      "img-src 'self' data:; font-src data:; connect-src 'self' wss://remote.test; manifest-src 'self'; worker-src 'self'; " +
       "base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   );
 

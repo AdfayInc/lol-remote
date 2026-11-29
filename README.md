@@ -2,7 +2,10 @@
 
 Controla el cliente de League of Legends desde el teléfono: crear sala, buscar y aceptar partida, elegir campeón, runas, hechizos, amigos y chat, sin estar delante del PC.
 
-Es un programa pequeño para Windows que abre una ventana con un código QR. Lo escaneas con el teléfono, en la misma red Wi-Fi, y se abre la web de control. No hay servidores externos: todo ocurre entre tu teléfono y tu PC.
+Es un programa pequeño para Windows que abre una ventana con un código QR. Lo escaneas con el teléfono y se abre la web de control. Tiene dos modos:
+
+- **Wi-Fi** (por defecto): el teléfono habla directamente con tu PC en la red local. No interviene ningún servidor.
+- **Internet**: funciona desde cualquier red, también con datos móviles, a través de un servidor puente. Todo va cifrado de extremo a extremo entre el teléfono y tu PC: el servidor no puede leer ni fabricar órdenes.
 
 ## Qué puedes hacer
 
@@ -25,7 +28,9 @@ Descarga `lolRemote.exe` desde la [última versión](https://github.com/AdfayInc
 
 Para usarlo a pantalla completa, añade la página a la pantalla de inicio del teléfono.
 
-Si crees que alguien más ha visto tu código, pulsa **Nuevo enlace** en la ventana: el anterior deja de funcionar al instante.
+Para usarlo fuera de casa, elige **Internet** en la ventana y escanea ese código. El programa solo se conecta al servidor mientras ese modo esté elegido.
+
+Si crees que alguien más ha visto tu código, pulsa **Nuevo enlace** en la ventana: los anteriores, de los dos modos, dejan de funcionar al instante.
 
 ## Compilar
 
@@ -59,11 +64,17 @@ Sin `?mock`, el servidor de desarrollo reenvía las llamadas al `lolRemote.exe` 
 | `src/` | El programa de Windows, en Rust |
 | `src/http.rs` | Controles de acceso y lista de rutas permitidas |
 | `src/lcu.rs` | Detección del cliente y reenvío de peticiones |
+| `src/relay.rs` | Modo Internet: conexión con el servidor puente y cifrado de extremo a extremo |
+| `src/relay.rs` | Modo Internet: conexión con el servidor puente y cifrado de extremo a extremo |
 | `src/ui.rs` | La ventana (QR, enlace, estado) |
 | `web/` | La web del teléfono: Vite, Preact y signals |
 | `web/src/state/` | Estado, bucle de sondeo y acciones |
 | `web/src/views/` | Pantallas: partida, amigos, runas, objetos |
+| `web/src/remote/` | Lado del teléfono del modo Internet |
+| `web/src/remote/` | Lado del teléfono del modo Internet |
 | `web/src/dev/` | Cliente simulado para desarrollo |
+| `server/` | Servidor puente (Node), con su `Dockerfile` y `compose.yml` en la raíz |
+| `server/` | Servidor puente (Node), con su `Dockerfile` y `compose.yml` en la raíz |
 
 ## Seguridad
 
@@ -72,11 +83,13 @@ Sin `?mock`, el servidor de desarrollo reenvía las llamadas al `lolRemote.exe` 
 - Solo se reenvía al cliente una lista cerrada de rutas y operaciones. Quedan fuera la tienda, el botín, los ajustes de la cuenta y borrar amigos.
 - Rechaza peticiones hechas desde otras páginas web y bloquea durante un minuto a quien falla la clave diez veces.
 
-La conexión entre el teléfono y el PC va sin cifrar, como cualquier servicio en una red local. Úsalo en tu red de casa, no en una Wi-Fi pública o compartida.
+En modo Wi-Fi la conexión entre el teléfono y el PC va sin cifrar, como cualquier servicio en una red local. Úsalo así en tu red de casa, no en una Wi-Fi pública o compartida.
+
+En modo Internet todo va cifrado con una clave que solo tienen tu teléfono y tu PC (viaja en el código QR y nunca llega al servidor). Cada conexión usa claves nuevas y los mensajes van numerados, así que el servidor tampoco puede repetir una orden antigua. La lista de rutas permitidas es la misma y se aplica en tu PC. El formato está descrito en [src/relay.rs](src/relay.rs) y el servidor en [docs/servidor-puente.md](docs/servidor-puente.md).
 
 ## Privacidad
 
-LoL Remote no recopila datos ni tiene cuentas, analítica o telemetría. Solo se comunica con el cliente de League de tu propio PC y con los dispositivos de tu red local que tú conectes escaneando el código.
+LoL Remote no recopila datos ni tiene cuentas, analítica o telemetría. Se comunica con el cliente de League de tu propio PC y con los dispositivos que tú conectes escaneando el código. Solo si eliges el modo Internet se conecta al servidor puente (`lolremote.adfay.io`), que reenvía datos cifrados que no puede leer y no guarda nada.
 
 This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
 

@@ -17,9 +17,6 @@ pub struct Creds {
 }
 
 pub fn proxy(req: Request, ctx: &Ctx, method: &Method, target: &str, body: &[u8]) {
-    let Some(creds) = get_creds(ctx) else {
-        return json(req, 503, r#"{"error":"client_offline"}"#);
-    };
     let m = match method {
         Method::Get => "GET",
         Method::Post => "POST",
@@ -27,6 +24,24 @@ pub fn proxy(req: Request, ctx: &Ctx, method: &Method, target: &str, body: &[u8]
         Method::Patch => "PATCH",
         Method::Delete => "DELETE",
         _ => return json(req, 405, r#"{"error":"method"}"#),
+    };
+    let (status, ctype, data) = call(ctx, m, target, body);
+    let cache = if target.starts_with("/lol-game-data/assets/") && status == 200 {
+        "private, max-age=86400"
+    } else {
+        "no-store"
+    };
+    respond(req, status, &ctype, data, vec![header("Cache-Control", cache)]);
+}
+
+const OFFLINE: &[u8] = br#"{"error":"client_offline"}"#;
+
+/// Hace la peticion al cliente de League y devuelve estado, tipo y cuerpo.
+/// La usan tanto el servidor local (Wi-Fi) como el modo Internet.
+pub fn call(ctx: &Ctx, m: &str, target: &str, body: &[u8]) -> (u16, String, Vec<u8>) {
+    let json_type = || "application/json".to_string();
+    let Some(creds) = get_creds(ctx) else {
+        return (503, json_type(), OFFLINE.to_vec());
     };
     let url = format!("https://127.0.0.1:{}{}", creds.port, target);
     let mut r = ctx
@@ -50,7 +65,7 @@ pub fn proxy(req: Request, ctx: &Ctx, method: &Method, target: &str, body: &[u8]
             // El cliente se cerro o se reinicio: olvidar credenciales y redetectar despues.
             *ctx.creds.lock().unwrap() = None;
             crate::ui::set_league(false);
-            return json(req, 503, r#"{"error":"client_offline"}"#);
+            return (503, json_type(), OFFLINE.to_vec());
         }
     };
 
@@ -59,15 +74,10 @@ pub fn proxy(req: Request, ctx: &Ctx, method: &Method, target: &str, body: &[u8]
     let mut data = Vec::new();
     let _ = resp.into_reader().take(16 * 1024 * 1024).read_to_end(&mut data);
 
-    let cache = if target.starts_with("/lol-game-data/assets/") && status == 200 {
-        "private, max-age=86400"
-    } else {
-        "no-store"
-    };
-    let ctype = if ctype.is_empty() { "application/json".to_string() } else { ctype };
+    let ctype = if ctype.is_empty() { json_type() } else { ctype };
     // tiny_http no admite cuerpo en 204: lo convertimos en 200 vacio.
     let status = if status == 204 { 200 } else { status };
-    respond(req, status, &ctype, data, vec![header("Cache-Control", cache)]);
+    (status, ctype, data)
 }
 
 /// Busca el cliente ahora (al arrancar), para mostrar su estado en la ventana.

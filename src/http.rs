@@ -170,6 +170,21 @@ fn method_bit(m: &Method) -> u8 {
     }
 }
 
+/// True si esa ruta del cliente (con o sin `?consulta`) admite ese metodo.
+/// Es la unica puerta hacia League, la use el telefono por Wi-Fi o por Internet.
+pub fn route_allowed(method: &str, target: &str) -> bool {
+    let bit = match method {
+        "GET" => GET,
+        "POST" => POST,
+        "PUT" => PUT,
+        "PATCH" => PATCH,
+        "DELETE" => DELETE,
+        _ => 0,
+    };
+    let path = target.split('?').next().unwrap_or("");
+    !path_is_sneaky(path) && ROUTES.iter().any(|(prefix, methods)| path.starts_with(prefix) && methods & bit != 0)
+}
+
 /// Rutas con trucos para salirse de la lista permitida: "..", barras invertidas,
 /// caracteres de control o esas mismas cosas escondidas con codificacion %xx.
 fn path_is_sneaky(path: &str) -> bool {

@@ -34,7 +34,8 @@ const BASE_HEADERS = {
 function contentPolicy(wsOrigin) {
   return (
     "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; " +
-    `img-src 'self' data:; font-src data:; connect-src 'self' ${wsOrigin}; manifest-src 'self'; ` +
+    // worker-src: el service worker (/sw.js) que lleva las peticiones de la app por la conexion cifrada.
+    `img-src 'self' data:; font-src data:; connect-src 'self' ${wsOrigin}; manifest-src 'self'; worker-src 'self'; ` +
     "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
   );
 }

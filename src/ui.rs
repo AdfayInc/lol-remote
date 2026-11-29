@@ -33,12 +33,15 @@ const BAN: COLORREF = rgb(240, 116, 97);
 
 // ---- Medidas, en pixeles logicos (se escalan segun la pantalla) ----
 const W: i32 = 720;
-const H: i32 = 356;
+const H: i32 = 382;
 const QR: (i32, i32, i32) = (28, 28, 300); // x, y, lado del panel del QR
 const COL: i32 = 356; // inicio de la columna derecha
 const COL_W: i32 = W - COL - 28;
 const BUTTON: (i32, i32, i32, i32) = (COL, 206, 204, 44); // "Copiar enlace"
 const ROTATE_BUTTON: (i32, i32, i32, i32) = (COL + 212, 206, COL_W - 212, 44); // "Nuevo enlace"
+// Selector de modo, a la derecha del titulo
+const WIFI_TAB: (i32, i32, i32, i32) = (W - 28 - 146, 33, 62, 28);
+const INTERNET_TAB: (i32, i32, i32, i32) = (W - 28 - 80, 33, 80, 28);
 
 // Confirmacion de "Nuevo enlace"
 const PANEL: (i32, i32, i32, i32) = (110, 46, 500, 264);
@@ -52,7 +55,18 @@ const MONO: &str = "Consolas";
 // ---- Estado que se muestra ----
 static URL: Mutex<String> = Mutex::new(String::new());
 static CODE: Mutex<(usize, Vec<bool>)> = Mutex::new((0, Vec::new())); // lado del QR y sus modulos oscuros
-static ROTATE: OnceLock<Box<dyn Fn() -> String + Send + Sync>> = OnceLock::new(); // genera un enlace nuevo
+static LINKS: Mutex<(String, String)> = Mutex::new((String::new(), String::new())); // enlace de Wi-Fi y de Internet
+static HOOKS: OnceLock<Hooks> = OnceLock::new();
+static INTERNET: AtomicBool = AtomicBool::new(false); // modo que se esta mostrando
+static RELAY: AtomicBool = AtomicBool::new(false); // conectado al servidor puente
+
+/// Lo que la ventana le pide al resto del programa.
+pub struct Hooks {
+    /// Genera enlaces nuevos (Wi-Fi, Internet) e invalida los anteriores.
+    pub rotate: Box<dyn Fn() -> (String, String) + Send + Sync>,
+    /// Activa o desactiva el modo Internet.
+    pub set_internet: Box<dyn Fn(bool) + Send + Sync>,
+}
 static WINDOW: AtomicPtr<c_void> = AtomicPtr::new(null_mut());
 static LEAGUE: AtomicU8 = AtomicU8::new(0); // 0 = buscando, 1 = detectado, 2 = no esta abierto
 static PHONE: AtomicBool = AtomicBool::new(false);
@@ -78,6 +92,13 @@ pub fn set_league(found: bool) {
     }
 }
 
+/// El programa esta conectado (o no) al servidor puente del modo Internet.
+pub fn set_relay(connected: bool) {
+    if RELAY.swap(connected, Ordering::Relaxed) != connected {
+        redraw();
+    }
+}
+
 /// Un telefono ha entrado con el token correcto.
 pub fn phone_connected() {
     if !PHONE.swap(true, Ordering::Relaxed) {
@@ -88,6 +109,12 @@ pub fn phone_connected() {
 /// Error que impide arrancar: se muestra en un cuadro de dialogo.
 pub fn fatal(msg: &str) {
     unsafe { MessageBoxW(null_mut(), wide(msg).as_ptr(), wide("LoL Remote").as_ptr(), MB_OK | MB_ICONERROR) };
+}
+
+/// Pone en pantalla el enlace y el QR del modo elegido.
+fn show_mode() {
+    let links = LINKS.lock().unwrap().clone();
+    set_url(if INTERNET.load(Ordering::Relaxed) { &links.1 } else { &links.0 });
 }
 
 fn set_url(url: &str) {
@@ -209,8 +236,18 @@ impl Painter {
         self.diamond(COL + 8, 46, 8, HEX);
         self.text("LoL Remote", (COL + 26, 24, COL_W, 44), DISPLAY, 36, 600, GOLD, DT_SINGLELINE | DT_VCENTER);
         self.polygon(&[(COL, 76), (COL + COL_W, 76), (COL + COL_W, 77), (COL, 77)], LINE, LINE);
+        // Selector de modo: el activo va en oro.
+        let internet = INTERNET.load(Ordering::Relaxed);
+        for (rect, label, on) in [(WIFI_TAB, "Wi-Fi", !internet), (INTERNET_TAB, "Internet", internet)] {
+            self.chamfer(rect, 6, if on { DEEP } else { ABYSS }, if on { GOLD } else { LINE });
+            self.text(label, rect, BODY, 13, 600, if on { GOLD } else { MUTE }, DT_SINGLELINE | DT_VCENTER | DT_CENTER);
+        }
         self.text(
-            "Escanea el código con tu teléfono, conectado a la misma red Wi-Fi que este PC.",
+            if internet {
+                "Escanea el código con tu teléfono. Funciona desde cualquier red, también con datos móviles."
+            } else {
+                "Escanea el código con tu teléfono, conectado a la misma red Wi-Fi que este PC."
+            },
             (COL, 90, COL_W, 44),
             BODY,
             15,
@@ -240,7 +277,14 @@ impl Painter {
         } else {
             self.status(294, MUTE, "Esperando al teléfono…");
         }
-        self.text("Puedes minimizar esta ventana. Ciérrala para salir.", (COL, 324, COL_W, 18), BODY, 12, 400, MUTE, DT_SINGLELINE);
+        if !internet {
+            self.status(320, MUTE, "Solo en tu red: no se conecta a internet");
+        } else if RELAY.load(Ordering::Relaxed) {
+            self.status(320, HEX, "Servidor conectado, con cifrado");
+        } else {
+            self.status(320, BAN, "Conectando con el servidor…");
+        }
+        self.text("Puedes minimizar esta ventana. Ciérrala para salir.", (COL, 352, COL_W, 18), BODY, 12, 400, MUTE, DT_SINGLELINE);
     }
 }
 
@@ -279,8 +323,9 @@ unsafe fn ask_rotate(hwnd: HWND, open: bool) {
 
 /// Cambia el token: el enlace y el QR anteriores dejan de funcionar.
 unsafe fn rotate_url(hwnd: HWND) {
-    if let Some(rotate) = ROTATE.get() {
-        set_url(&rotate());
+    if let Some(hooks) = HOOKS.get() {
+        *LINKS.lock().unwrap() = (hooks.rotate)();
+        show_mode();
         PHONE.store(false, Ordering::Relaxed);
     }
     ask_rotate(hwnd, false);
@@ -324,6 +369,16 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
                 copy_url(hwnd);
             } else if over(lparam, ROTATE_BUTTON) {
                 ask_rotate(hwnd, true);
+            } else if over(lparam, WIFI_TAB) || over(lparam, INTERNET_TAB) {
+                let internet = over(lparam, INTERNET_TAB);
+                if INTERNET.swap(internet, Ordering::Relaxed) != internet {
+                    if let Some(hooks) = HOOKS.get() {
+                        (hooks.set_internet)(internet);
+                    }
+                    show_mode();
+                    PHONE.store(false, Ordering::Relaxed);
+                    InvalidateRect(hwnd, null(), 0);
+                }
             }
             0
         }
@@ -336,7 +391,8 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
         }
         WM_MOUSEMOVE => {
             let (a, b) = if CONFIRM.load(Ordering::Relaxed) { (CONFIRM_BUTTON, CANCEL_BUTTON) } else { (BUTTON, ROTATE_BUTTON) };
-            let cursor = if over(lparam, a) || over(lparam, b) { IDC_HAND } else { IDC_ARROW };
+            let tabs = !CONFIRM.load(Ordering::Relaxed) && (over(lparam, WIFI_TAB) || over(lparam, INTERNET_TAB));
+            let cursor = if tabs || over(lparam, a) || over(lparam, b) { IDC_HAND } else { IDC_ARROW };
             SetCursor(LoadCursorW(null_mut(), cursor));
             0
         }
@@ -355,9 +411,11 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
 }
 
 /// Abre la ventana y atiende sus mensajes hasta que el usuario la cierra.
-pub fn run(url: &str, rotate: Box<dyn Fn() -> String + Send + Sync>) {
-    set_url(url);
-    let _ = ROTATE.set(rotate);
+pub fn run(wifi_url: &str, internet_url: &str, internet: bool, hooks: Hooks) {
+    *LINKS.lock().unwrap() = (wifi_url.to_string(), internet_url.to_string());
+    INTERNET.store(internet, Ordering::Relaxed);
+    show_mode();
+    let _ = HOOKS.set(hooks);
     unsafe {
         SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_SYSTEM_AWARE);
         let instance = GetModuleHandleW(null());
@@ -396,7 +454,7 @@ pub fn run(url: &str, rotate: Box<dyn Fn() -> String + Send + Sync>) {
         DwmSetWindowAttribute(hwnd, 35 /* DWMWA_CAPTION_COLOR */, &ABYSS as *const _ as _, 4);
 
         WINDOW.store(hwnd, Ordering::Relaxed);
-        ShowWindow(hwnd, SW_SHOW);
+        ShowWindow(hwnd, SW_SHOWDEFAULT);
 
         let mut msg: MSG = std::mem::zeroed();
         while GetMessageW(&mut msg, null_mut(), 0, 0) > 0 {
@@ -406,10 +464,17 @@ pub fn run(url: &str, rotate: Box<dyn Fn() -> String + Send + Sync>) {
     }
 }
 
-/// Uso interno (`lolRemote.exe --snapshot archivo.bmp [escala] [confirm]`): dibuja la ventana en un
+/// Uso interno (`lolRemote.exe --snapshot archivo.bmp [escala] [confirm|internet]`): dibuja la ventana en un
 /// archivo sin abrirla, para revisar el diseño.
-pub fn snapshot(path: &str, scale: f32, confirm: bool) -> std::io::Result<()> {
-    set_url("http://192.168.1.20:7878/?k=0123456789abcdef0123456789abcdef");
+pub fn snapshot(path: &str, scale: f32, view: &str) -> std::io::Result<()> {
+    let confirm = view == "confirm";
+    if view == "internet" {
+        INTERNET.store(true, Ordering::Relaxed);
+        RELAY.store(true, Ordering::Relaxed);
+        set_url("https://lolremote.adfay.io/#q0V5Zr3mJ8sT1xYbN4cKd7Lw2PuHfA6gEoRiXtBvMzS");
+    } else {
+        set_url("http://192.168.1.20:7878/?k=0123456789abcdef0123456789abcdef");
+    }
     LEAGUE.store(1, Ordering::Relaxed);
     CONFIRM.store(confirm, Ordering::Relaxed);
     let (w, h) = ((W as f32 * scale).round() as i32, (H as f32 * scale).round() as i32);

@@ -1,5 +1,6 @@
 // Cliente del puente: todo pasa por /lcu/<ruta del cliente de League>.
 import { mockApi, mockAsset } from "../dev/mock.js";
+import { whenReady } from "../remote/transport.js";
 
 // Solo en `npm run dev` con ?mock=<fase> en la URL; en la build final se elimina.
 const MOCK = import.meta.env.DEV && new URLSearchParams(location.search).has("mock");
@@ -15,6 +16,8 @@ export async function api(method, path, body) {
       throw e.status === 503 ? new Offline("offline") : e;
     });
   }
+
+  await whenReady(); // modo Internet: no pedir nada hasta tener la conexion cifrada
 
   const opt = { method, headers: {} };
   if (body !== undefined) {

@@ -47,7 +47,7 @@
 }
 
 /* Aviso de "usala como app", con su boton de cerrar */
-.hint-box {
+.notice.hint-box {
   --edge: var(--line);
   --fill: var(--deep);
   padding-right: 52px;
