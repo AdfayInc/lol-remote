@@ -16,6 +16,8 @@ No hace nada dentro de la partida. Comprar objetos o elegir aumentos desde fuera
 
 ## Cómo usarlo
 
+Descarga `lol-remote.exe` desde la [última versión](https://github.com/AdfayInc/lol-remote/releases/latest). No necesita instalación; para quitarlo, borra el archivo.
+
 1. Abre League of Legends.
 2. Abre `lol-remote.exe`.
 3. Si Windows pregunta por el firewall, permite el acceso en redes privadas.
@@ -71,6 +73,25 @@ Sin `?mock`, el servidor de desarrollo reenvía las llamadas al `lol-remote.exe`
 - Rechaza peticiones hechas desde otras páginas web y bloquea durante un minuto a quien falla la clave diez veces.
 
 La conexión entre el teléfono y el PC va sin cifrar, como cualquier servicio en una red local. Úsalo en tu red de casa, no en una Wi-Fi pública o compartida.
+
+## Privacidad
+
+LoL Remote no recopila datos ni tiene cuentas, analítica o telemetría. Solo se comunica con el cliente de League de tu propio PC y con los dispositivos de tu red local que tú conectes escaneando el código.
+
+This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- Committers and reviewers: [AdfayInc](https://github.com/AdfayInc)
+- Approvers: [AdfayInc](https://github.com/AdfayInc)
+
+Las versiones publicadas se compilan desde este repositorio con [GitHub Actions](.github/workflows/release.yml), en máquinas de GitHub, y cada firma se aprueba a mano. Solo se firman archivos generados a partir de este código.
+
+## Licencia
+
+[MIT](LICENSE).
 
 ## Aviso
 

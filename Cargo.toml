@@ -3,6 +3,8 @@ name = "lol-remote"
 version = "0.1.0"
 edition = "2021"
 description = "Control remoto del cliente de League of Legends desde el telefono"
+license = "MIT"
+repository = "https://github.com/AdfayInc/lol-remote"
 
 [dependencies]
 tiny_http = "0.12"

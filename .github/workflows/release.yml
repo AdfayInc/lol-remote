@@ -1,0 +1,95 @@
+# Publica una version: compila el programa desde el codigo, lo firma si la firma
+# esta configurada y lo sube a la seccion de descargas del repositorio.
+#
+# Se lanza al subir una etiqueta, por ejemplo:   git tag v0.2.0 && git push origin v0.2.0
+# La etiqueta debe coincidir con la version de Cargo.toml.
+#
+# La firma (SignPath) se activa sola cuando existen en el repositorio:
+#   - el secreto   SIGNPATH_API_TOKEN
+#   - las variables SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG y SIGNPATH_SIGNING_POLICY_SLUG
+# Mientras no existan, la version se publica sin firmar.
+
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write # crear la version y subir el archivo
+  actions: read # SignPath lee el artefacto de esta ejecucion
+
+jobs:
+  release:
+    # SignPath exige que todo el proceso corra en maquinas de GitHub, no propias.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Comprobar que la etiqueta coincide con la version
+        shell: bash
+        run: |
+          version=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "La etiqueta $GITHUB_REF_NAME no coincide con la version $version de Cargo.toml"
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      # La web va dentro del programa, asi que se compila primero.
+      - name: Compilar la web
+        working-directory: web
+        shell: bash
+        run: |
+          npm ci
+          npm run build
+
+      - name: Compilar el programa
+        run: cargo build --release --locked
+
+      - name: Subir el programa sin firmar
+        id: unsigned
+        uses: actions/upload-artifact@v7
+        with:
+          name: lol-remote
+          path: target/release/lol-remote.exe
+          if-no-files-found: error
+
+      # Cada firma la aprueba a mano una persona del equipo en SignPath; este paso espera hasta una hora.
+      - name: Firmar con SignPath
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed
+
+      - name: Publicar la version
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f signed/lol-remote.exe ]; then
+            file=signed/lol-remote.exe
+            notes="Programa firmado. Firma de código gratuita de SignPath.io, certificado de SignPath Foundation."
+          else
+            file=target/release/lol-remote.exe
+            notes="Programa sin firmar: Windows mostrará un aviso de SmartScreen al abrirlo (Más información → Ejecutar de todas formas)."
+          fi
+          gh release create "$GITHUB_REF_NAME" "$file" \
+            --title "LoL Remote $GITHUB_REF_NAME" \
+            --notes "$notes
+
+          Descarga \`lol-remote.exe\`, ábrelo con League of Legends abierto y escanea el código QR con el teléfono, en la misma red Wi-Fi.
+
+          [Code signing policy](https://github.com/AdfayInc/lol-remote#code-signing-policy)"
