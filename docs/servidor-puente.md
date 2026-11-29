@@ -141,23 +141,71 @@ La web actual todavía no sabe hablar con el servidor puente; eso se añadirá d
 
 ## Despliegue
 
-No sé qué hay instalado en el servidor ni qué sistema usa. Míralo antes de decidir y adapta lo siguiente a lo que encuentres.
+El servidor de destino despliega con Docker a través de la herramienta `dknew` (`/usr/local/bin/dknew`), que clona el repositorio, levanta su `compose`, le asigna dominio y configura el flujo de despliegue. Esta sección se ajusta a lo que `dknew` exige; si al leer el script ves que pide algo distinto, manda lo que diga el script y cuéntamelo en el informe.
 
-- **Lenguaje**: usa lo que ya esté en el servidor y te dé un servicio pequeño y fácil de mantener. Si no hay nada que lo condicione, Node.js 20 o superior con la librería `ws` y sin framework es suficiente. Rust con `axum` también vale. Evita dependencias que no hagan falta: cada una es superficie de ataque.
-- **TLS**: obligatorio. Pon el servicio detrás de un proxy inverso que gestione los certificados (Caddy es lo más simple). El servicio escucha solo en `127.0.0.1`.
-- **IP real del cliente**: acepta la cabecera `X-Forwarded-For` únicamente si la conexión viene del proxy local. Si no, los límites por IP se pueden burlar.
-- **Usuario**: que corra con un usuario propio sin privilegios, como servicio de `systemd` con reinicio automático y con las restricciones habituales (`NoNewPrivileges`, `ProtectSystem=strict`, `PrivateTmp`).
-- **Registros**: solo arranques, paradas, errores y contadores agregados (salas activas, conexiones, cierres por código). Nada de identificadores de sala, tokens, contenido ni direcciones IP completas.
+### Qué tipo de aplicación es
 
-Si el servidor ya aloja otras cosas, no las toques y dime en el informe qué convive con esto: que un fallo en otra aplicación dé acceso a este proceso es un riesgo que hay que conocer.
+Un único contenedor con un proceso de Node que hace dos cosas en el mismo puerto: entrega archivos estáticos y atiende conexiones WebSocket de larga duración. No usa base de datos ni volúmenes, y no guarda nada en disco.
 
-Hay acciones que no debes hacer sin que el dueño del servidor lo confirme: abrir puertos en el cortafuegos, cambiar la configuración de un proxy que ya sirva otros sitios, tocar registros DNS o instalar paquetes del sistema. Prepara lo necesario y pregunta antes de aplicarlo.
+### Lo que `dknew` necesita en el repositorio
+
+- **`compose.yml` y `Dockerfile` en la raíz** del repositorio. Sin `compose` en la raíz, `dknew` se detiene.
+- **Puerto de host fijo**, escrito como número literal. Usa `"4900:80"`: el contenedor escucha en el 80 y el host publica el 4900. Ese puerto está libre; los ocupados son 22, 53, 80, 443, 3000, 3306, 4173, 4782, 4821, 5432, 5433, 6543, 20241, 25507, 25511, 25512, 41233 y 54329. Confirma que sigue libre antes de desplegar.
+- **`container_name: lol-remote`**, para no chocar con los otros contenedores del servidor.
+- **`env_file: [.env]`** en el servicio y un **`.env.example`** en la raíz con todas las variables y sus valores por defecto. El `.env` real no se sube: ya está en `.gitignore`.
+- **`restart: unless-stopped`**.
+
+### La imagen
+
+El servidor tiene unos 5,6 GB libres, así que la imagen debe ser pequeña.
+
+- Base `node:22-alpine` y compilación en varias etapas: una etapa compila la web (`npm ci` y `npm run build` dentro de `web/`), otra instala solo las dependencias de producción del servidor, y la final copia `web/dist` y el servidor.
+- Añade un `.dockerignore` que deje fuera `target/`, `node_modules/`, `web/dist/`, `.git/` y `src/`. La carpeta `target/` del programa de Windows pesa cientos de megas y no hace falta para nada.
+- El proceso corre con el usuario `node`, no como root. El sistema de archivos del contenedor puede ser de solo lectura (`read_only: true`), porque no se escribe nada.
+- Incluye un `HEALTHCHECK` contra `/healthz`.
+
+### Variables
+
+Todas son de ejecución y van en `.env`. **No hace falta ninguna variable de compilación** (`VITE_*`): la web deducirá la dirección del WebSocket a partir de la página en la que está cargada, así que la misma imagen sirve para cualquier dominio. Si al implementar ves que necesitas una, es señal de que algo se ha acoplado de más; avísame.
+
+| Variable | Por defecto | Para qué |
+|---|---|---|
+| `PORT` | `80` | Puerto dentro del contenedor |
+| `PUBLIC_ORIGIN` | (obligatoria) | Dirección pública, p. ej. `https://remote.ejemplo.com`. Se usa en la política de contenido y para rechazar WebSockets cuya cabecera `Origin` no coincida |
+| `TRUSTED_PROXY` | (vacía) | Rango de direcciones desde el que se acepta `X-Forwarded-For` |
+| Los límites de la tabla anterior | Los indicados | Ajuste sin recompilar |
+
+### Detrás del proxy del servidor
+
+El dominio y el certificado los pone el proxy que gestiona `dknew`, no este contenedor. Hay tres cosas que comprobar ahí, porque son las que suelen fallar con WebSockets:
+
+- **Que el proxy deja pasar la conexión WebSocket** (cabeceras `Upgrade` y `Connection`) y no la corta por inactividad antes de los 30 segundos del ping.
+- **La IP real del cliente**. Con Docker, el proxy llega al contenedor desde la puerta de enlace de la red de Docker, no desde `127.0.0.1`. Acepta `X-Forwarded-For` solo si la conexión viene del rango indicado en `TRUSTED_PROXY`; en cualquier otro caso usa la dirección del socket. Sin esto, los límites por IP se pueden burlar o, peor, todos los usuarios cuentan como una sola IP y se bloquean entre sí.
+- **Que el puerto 4900 no es alcanzable desde internet** saltándose el proxy. `dknew` lo bloquea en el cortafuegos; verifica desde fuera que es así.
+
+La cabecera `Origin` solo se comprueba en `/ws/v1/client`, que es la que abre un navegador. El programa del PC no es un navegador y no la envía.
+
+### Registros
+
+Solo arranques, paradas, errores y contadores agregados (salas activas, conexiones, cierres por código), por la salida estándar del contenedor. Nada de identificadores de sala, tokens, contenido ni direcciones IP completas.
+
+### Lo que no debes hacer sin confirmación
+
+Hay 28 contenedores más en ese servidor. No los toques, y dime en el informe qué convive con este: que un fallo en otra aplicación dé acceso a este proceso es un riesgo que hay que conocer.
+
+Pregunta al dueño del servidor antes de: abrir puertos, cambiar la configuración de un proxy que ya sirva otros sitios, tocar registros DNS, instalar paquetes del sistema o borrar imágenes y volúmenes para ganar espacio.
+
+### Visibilidad del repositorio
+
+Este repositorio es **público** por decisión de su dueño. Las notas de `dknew` hablan de un repositorio privado. Comprueba en el script si eso es un requisito real o solo la costumbre; si de verdad lo exige, no cambies la visibilidad: avisa y que lo decida el dueño.
 
 ## Dónde poner el código
 
-- Todo dentro de una carpeta nueva `server/`, en una rama llamada `servidor`.
+- El servidor, dentro de una carpeta nueva `server/`.
+- En la raíz solo los archivos que `dknew` y Docker necesitan ahí: `compose.yml`, `Dockerfile`, `.dockerignore` y `.env.example`.
+- Trabaja en una rama llamada `servidor` y fusiónala en `main` cuando las pruebas pasen, si `dknew` despliega desde `main`.
 - No modifiques `src/` ni `web/`. Si ves algo ahí que choque con el protocolo, anótalo en el informe.
-- Incluye en `server/README.md` cómo instalarlo, configurarlo, arrancarlo y actualizarlo.
+- Incluye en `server/README.md` cómo configurarlo, probarlo en local y actualizarlo.
 
 ## Cómo saber que está terminado
 
@@ -176,6 +224,8 @@ Escribe pruebas automáticas que arranquen el servidor y usen clientes WebSocket
 11. Superar el ritmo de mensajes se cierra con 4429.
 12. El quinto teléfono de una sala se rechaza.
 13. `/healthz` responde 200 y `/` entrega `index.html` con las cabeceras indicadas.
+14. Un WebSocket a `/ws/v1/client` con una cabecera `Origin` distinta de `PUBLIC_ORIGIN` se rechaza.
+15. `X-Forwarded-For` se ignora cuando la conexión no viene de `TRUSTED_PROXY`.
 
 Además de las pruebas, comprueba a mano el despliegue real: que el dominio responde por HTTPS, que el WebSocket conecta a través del proxy y que una sala funciona de extremo a extremo con los clientes simulados contra el servidor ya publicado.
 
@@ -183,9 +233,9 @@ Además de las pruebas, comprueba a mano el despliegue real: que el dominio resp
 
 Un informe breve con:
 
-- Qué lenguaje y dependencias elegiste y por qué.
-- El dominio y cómo quedó montado (proxy, servicio, usuario, puertos).
-- El resultado de cada una de las 13 pruebas, y de la comprobación sobre el servidor publicado.
+- Qué dependencias elegiste y por qué, y el tamaño final de la imagen.
+- El dominio y cómo quedó montado (proxy, contenedor, puerto, variables).
+- El resultado de cada una de las 15 pruebas, y de la comprobación sobre el servidor publicado.
 - Cualquier punto del protocolo que hayas tenido que interpretar o que creas que conviene cambiar, separado claramente de lo que implementaste tal cual.
 - Qué más corre en ese servidor.
 - Lo que haya quedado sin hacer o pendiente de confirmación.

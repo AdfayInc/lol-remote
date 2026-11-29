@@ -5,6 +5,11 @@
 /web/node_modules/
 /web/dist/
 
+# Variables del servidor: nunca se suben (el ejemplo, .env.example, si)
+.env
+.env.*
+!.env.example
+
 # Editor y sistema
 .vscode/
 .idea/
