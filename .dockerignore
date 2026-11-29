@@ -1,0 +1,17 @@
+# Nada de esto hace falta para construir la imagen del servidor.
+.git/
+.github/
+target/
+src/
+assets/
+docs/
+**/node_modules/
+web/dist/
+server/test/
+.env
+.env.*
+!.env.example
+*.md
+Cargo.toml
+Cargo.lock
+build.rs

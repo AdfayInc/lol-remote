@@ -1,0 +1,15 @@
+# Servidor puente de LoL Remote. Se despliega con dknew (ver server/README.md).
+services:
+  lol-remote:
+    build: .
+    container_name: lol-remote
+    restart: unless-stopped
+    env_file: [.env]
+    ports:
+      - "4900:80" # host:contenedor
+    # No guarda nada en disco ni necesita privilegios.
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    pids_limit: 128

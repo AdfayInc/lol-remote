@@ -1,0 +1,17 @@
+{
+  "name": "lol-remote-server",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Servidor puente de LoL Remote: reenvia tramas cifradas entre el telefono y el PC",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/main.js",
+    "test": "node --test --test-concurrency=1 \"test/*.test.js\""
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
