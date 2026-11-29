@@ -15,3 +15,6 @@
 .idea/
 Thumbs.db
 .DS_Store
+
+# Dependencias del servidor
+/server/node_modules/
