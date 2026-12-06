@@ -4,8 +4,8 @@ Controla el cliente de League of Legends desde el teléfono: crear sala, buscar 
 
 Es un programa pequeño para Windows que abre una ventana con un código QR. Lo escaneas con el teléfono y se abre la web de control. Tiene dos modos:
 
-- **Wi-Fi** (por defecto): el teléfono habla directamente con tu PC en la red local. No interviene ningún servidor.
-- **Internet**: funciona desde cualquier red, también con datos móviles, a través de un servidor puente. Todo va cifrado de extremo a extremo entre el teléfono y tu PC: el servidor no puede leer ni fabricar órdenes.
+- **Internet** (por defecto): funciona desde cualquier red, también con datos móviles, a través de un servidor puente. Todo va cifrado de extremo a extremo entre el teléfono y tu PC: el servidor no puede leer ni fabricar órdenes.
+- **Wi-Fi**: el teléfono habla directamente con tu PC en la red local. No interviene ningún servidor.
 
 ## Qué puedes hacer
 
@@ -28,7 +28,7 @@ Descarga `lolRemote.exe` desde la [última versión](https://github.com/AdfayInc
 
 Para usarlo a pantalla completa, añade la página a la pantalla de inicio del teléfono.
 
-Para usarlo fuera de casa, elige **Internet** en la ventana y escanea ese código. El programa solo se conecta al servidor mientras ese modo esté elegido.
+Si prefieres que no intervenga ningún servidor, elige **Wi-Fi** en la ventana y escanea ese código con el teléfono en la misma red. El programa solo se conecta al servidor mientras el modo Internet esté elegido, y recuerda tu elección.
 
 Si crees que alguien más ha visto tu código, pulsa **Nuevo enlace** en la ventana: los anteriores, de los dos modos, dejan de funcionar al instante.
 
@@ -89,7 +89,7 @@ En modo Internet todo va cifrado con una clave que solo tienen tu teléfono y tu
 
 ## Privacidad
 
-LoL Remote no recopila datos ni tiene cuentas, analítica o telemetría. Se comunica con el cliente de League de tu propio PC y con los dispositivos que tú conectes escaneando el código. Solo si eliges el modo Internet se conecta al servidor puente (`lolremote.adfay.io`), que reenvía datos cifrados que no puede leer y no guarda nada.
+LoL Remote no recopila datos ni tiene cuentas, analítica o telemetría. Se comunica con el cliente de League de tu propio PC y con los dispositivos que tú conectes escaneando el código. En el modo Internet, que es el que viene elegido, se conecta al servidor puente (`lolremote.adfay.io`), que reenvía datos cifrados que no puede leer y no guarda nada. En el modo Wi-Fi no se conecta a ningún servidor.
 
 This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
 

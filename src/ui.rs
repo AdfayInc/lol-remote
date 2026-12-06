@@ -40,8 +40,8 @@ const COL_W: i32 = W - COL - 28;
 const BUTTON: (i32, i32, i32, i32) = (COL, 206, 204, 44); // "Copiar enlace"
 const ROTATE_BUTTON: (i32, i32, i32, i32) = (COL + 212, 206, COL_W - 212, 44); // "Nuevo enlace"
 // Selector de modo, a la derecha del titulo
-const WIFI_TAB: (i32, i32, i32, i32) = (W - 28 - 146, 33, 62, 28);
-const INTERNET_TAB: (i32, i32, i32, i32) = (W - 28 - 80, 33, 80, 28);
+const INTERNET_TAB: (i32, i32, i32, i32) = (W - 28 - 146, 33, 80, 28);
+const WIFI_TAB: (i32, i32, i32, i32) = (W - 28 - 62, 33, 62, 28);
 
 // Confirmacion de "Nuevo enlace"
 const PANEL: (i32, i32, i32, i32) = (110, 46, 500, 264);
@@ -238,7 +238,7 @@ impl Painter {
         self.polygon(&[(COL, 76), (COL + COL_W, 76), (COL + COL_W, 77), (COL, 77)], LINE, LINE);
         // Selector de modo: el activo va en oro.
         let internet = INTERNET.load(Ordering::Relaxed);
-        for (rect, label, on) in [(WIFI_TAB, "Wi-Fi", !internet), (INTERNET_TAB, "Internet", internet)] {
+        for (rect, label, on) in [(INTERNET_TAB, "Internet", internet), (WIFI_TAB, "Wi-Fi", !internet)] {
             self.chamfer(rect, 6, if on { DEEP } else { ABYSS }, if on { GOLD } else { LINE });
             self.text(label, rect, BODY, 13, 600, if on { GOLD } else { MUTE }, DT_SINGLELINE | DT_VCENTER | DT_CENTER);
         }

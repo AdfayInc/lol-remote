@@ -119,9 +119,10 @@ pub fn new_secret() -> [u8; 32] {
     secret
 }
 
-/// Si el usuario dejo activado el modo Internet la ultima vez.
+/// Modo al arrancar. Por defecto Internet (enlace con el dominio, que funciona desde
+/// cualquier red); solo Wi-Fi si el usuario lo eligio a proposito la ultima vez.
 pub fn load_internet_mode() -> bool {
-    std::fs::read_to_string(data_file("mode.txt")).is_ok_and(|t| t.trim() == "internet")
+    !std::fs::read_to_string(data_file("mode.txt")).is_ok_and(|t| t.trim() == "wifi")
 }
 
 pub fn save_internet_mode(on: bool) {

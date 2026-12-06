@@ -1,6 +1,6 @@
 [package]
 name = "lol-remote"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2021"
 description = "Control remoto del cliente de League of Legends desde el telefono"
 license = "MIT"
